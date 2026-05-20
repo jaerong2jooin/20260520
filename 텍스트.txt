@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salt Translator</title>
+    <style>
+        body { background-color: #f4f7f6; font-family: sans-serif; display: flex; justify-content: center; padding: 20px; }
+        .container { max-width: 500px; width: 100%; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        header { text-align: center; margin-bottom: 20px; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        button { width: 100%; padding: 15px; background: #3498db; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .result-section { margin-top: 25px; padding-top: 20px; border-top: 1px solid #eee; display: none; }
+        .badge { display: inline-block; padding: 5px 10px; border-radius: 15px; color: white; font-weight: bold; margin-bottom: 10px; }
+        .low { background: #2ecc71; } .normal { background: #f1c40f; } .high { background: #e74c3c; }
+        .res-box { background: #f9f9f9; padding: 10px; border-radius: 5px; margin-bottom: 10px; border-left: 4px solid #3498db; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header><h1>🧂 Salt Translator</h1></header>
+        <div class="input-group">
+            <label>음식 이름</label>
+            <input type="text" id="foodName" placeholder="예: 김치찌개">
+        </div>
+        <div class="input-group">
+            <label>재료 (쉼표로 구분)</label>
+            <textarea id="ingredients" placeholder="예: 김치, 간장, 두부, 양파, 마늘, 소금"></textarea>
+        </div>
+        <button onclick="runAnalysis()">분석 및 번역 시작</button>
+        <div id="result" class="result-section">
+            <div class="res-box"><strong>음식명 번역:</strong> <br><span id="transFood" style="font-weight:bold;"></span></div>
+            <div class="res-box"><div id="grade" class="badge"></div><br>총 나트륨: <span id="sodiumVal" style="font-weight:bold;"></span> mg</div>
+            <div class="res-box"><strong>재료별 상세 정보:</strong><ul id="ingList" style="margin-top:5px; padding-left:20px;"></ul></div>
+        </div>
+    </div>
+    <script>
+        const sodiumData = { "김치": 500, "간장": 879, "소금": 1000, "된장": 620, "두부": 15, "양파": 4, "마늘": 2, "라면스프": 1200 };
+        const transData = { "김치찌개": "Kimchi stew", "된장찌개": "Soybean paste stew", "라면": "Ramen", "김치": "Kimchi", "간장": "Soy sauce", "두부": "Tofu", "양파": "Onion", "마늘": "Garlic", "소금": "Salt" };
+        function runAnalysis() {
+            const food = document.getElementById('foodName').value.trim();
+            const ingRaw = document.getElementById('ingredients').value.trim();
+            if(!food || !ingRaw) return alert("입력해주세요!");
+            document.getElementById('transFood').innerText = `${food} → ${transData[food] || "Unknown"}`;
+            const ings = ingRaw.split(',').map(i => i.trim());
+            let total = 0; let list = "";
+            ings.forEach(i => {
+                const s = sodiumData[i] || 0;
+                total += s;
+                list += `<li>${i} (${transData[i] || 'Unknown'}): ${s}mg</li>`;
+            });
+            document.getElementById('sodiumVal').innerText = total;
+            document.getElementById('ingList').innerHTML = list;
+            const g = document.getElementById('grade');
+            g.className = 'badge';
+            if(total <= 500) { g.innerText = "저염 😊"; g.classList.add('low'); }
+            else if(total <= 1500) { g.innerText = "보통 ⚠️"; g.classList.add('normal'); }
+            else { g.innerText = "고염 🚨"; g.classList.add('high'); }
+            document.getElementById('result').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
